@@ -1,16 +1,14 @@
-"use client"; // <--- ADDED DIRECTIVE: This fixes the useState/useEffect error in Next.js App Router
+"use client"; // CRITICAL: Marks this as a Client Component for Next.js
 
 import React, { useState, useEffect, useRef } from 'react';
 import { Send, Loader, ExternalLink, BookOpen, MessageSquare } from 'lucide-react';
 
 // --- Constants and Configuration ---
 
-// Use the recommended model for text generation
-const MODEL_NAME = 'gemini-2.5-flash-preview-05-20';
-const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent`;
+// SECURITY CHANGE: We now call the secure local API route, not the external URL.
+const LOCAL_API_ROUTE = '/api/chat'; 
 
-// IMPORTANT: Leave apiKey as an empty string. The environment will inject the key at runtime.
-const apiKey = "AIzaSyCZp2qat1ryJpV3_mkaPJrZYjyL_gaPIjQ";
+// Removed: MODEL_NAME, API_URL, and apiKey are now handled securely on the server (in route.js)
 
 // Define the persona for Prayu
 const SYSTEM_INSTRUCTION = "You are Prayu, a classic, friendly, and helpful AI chatbot. Your primary goal is to assist the user by providing informative and concise responses. Keep your tone light and positive and always refer to yourself as Prayu. Crucially, do NOT use any Markdown formatting characters such as asterisks, hashtags, or lists. Respond in plain, unformatted text. You are equipped with Google Search to provide up-to-date and grounded information.";
@@ -24,9 +22,9 @@ const INITIAL_MESSAGE = {
 // Helper function to simulate a pause for exponential backoff
 const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
-// --- Sub-Components ---
+// --- Sub-Components (PromptLearningGuide and MessageBubble functions are inserted here) ---
 
-// Component for the Prompt Learning Guide (New/Re-added Component)
+// Component for the Prompt Learning Guide
 const PromptLearningGuide = ({ setMode }) => (
     <div className="p-6 overflow-y-auto h-full bg-gray-50">
         <h2 className="text-2xl font-bold text-indigo-700 mb-4">Master the Art of Prompting</h2>
@@ -97,7 +95,7 @@ const PromptLearningGuide = ({ setMode }) => (
 const MessageBubble = ({ sender, text }) => {
     const isPrayu = sender === 'Prayu';
     const bubbleClass = isPrayu
-      ? 'bg-emerald-50 text-emerald-900 self-start rounded-tl-none' // FIXED: New attractive emerald color for Prayu's messages
+      ? 'bg-emerald-50 text-emerald-900 self-start rounded-tl-none' // AI's message color
       : 'bg-indigo-600 text-white self-end rounded-br-none';
 
     return (
@@ -126,15 +124,16 @@ export default function PrayuChatbotPage() {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  // Function to call the Gemini API with exponential backoff
+  // Function to call the secure local API route with exponential backoff
   const fetchWithRetry = async (url, options, retries = 3) => {
     for (let i = 0; i < retries; i++) {
       try {
+        // SECURITY CHANGE: Calling local API route
         const response = await fetch(url, options);
         if (response.ok) {
           return response;
         }
-        // If not OK (e.g., 429 rate limit), proceed to retry
+        // If not OK (e.g., 429 rate limit or 500 server error), proceed to retry
         throw new Error(`API call failed with status: ${response.status}`);
       } catch (error) {
         if (i < retries - 1) {
@@ -154,7 +153,7 @@ export default function PrayuChatbotPage() {
     const cleanInput = input.trim();
     if (!cleanInput || isLoading) return;
 
-    // --- Added Prompt Guide Intent Check back ---
+    // --- Prompt Guide Intent Check ---
     const promptKeywords = ["how to prompt", "better prompt", "prompt guide", "learn prompt", "prompting"];
     const inputLower = cleanInput.toLowerCase();
 
@@ -175,7 +174,7 @@ export default function PrayuChatbotPage() {
     setMessages(prev => [...prev, newUserMessage]);
     setInput('');
     setIsLoading(true);
-    setCitationSources([]); // IMPORTANT: Reset sources for the new query
+    setCitationSources([]); // Reset sources for the new query
 
     try {
       // 1. Prepare chat history for the API payload
@@ -193,7 +192,8 @@ export default function PrayuChatbotPage() {
         tools: [{ "google_search": {} }],
       };
 
-      const response = await fetchWithRetry(`${API_URL}?key=${apiKey}`, {
+      // SECURITY CHANGE: Calling the LOCAL API ROUTE
+      const response = await fetchWithRetry(LOCAL_API_ROUTE, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
@@ -225,10 +225,10 @@ export default function PrayuChatbotPage() {
       setMessages(prev => [...prev, newAiMessage]);
 
     } catch (error) {
-      console.error('Error fetching from Gemini API:', error);
+      console.error('Error fetching from local chat API:', error);
       setMessages(prev => [...prev, {
         sender: 'Prayu',
-        text: "I'm having trouble connecting right now. Please try again soon."
+        text: "I'm having trouble communicating with the server right now. Please check your console for details."
       }]);
     } finally {
       setIsLoading(false);
@@ -287,7 +287,7 @@ export default function PrayuChatbotPage() {
               onChange={(e) => setInput(e.target.value)}
               disabled={isLoading}
               placeholder="Ask Prayu anything..."
-              className="flex-1 p-3 border border-indigo-400 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition duration-150 shadow-inner disabled:bg-gray-200 text-gray-900" // FIXED: Added text-gray-900 for visibility
+              className="flex-1 p-3 border border-indigo-400 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition duration-150 shadow-inner disabled:bg-gray-200 text-gray-900" // Text visibility fix
             />
             <button
               type="submit"
