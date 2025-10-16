@@ -39,7 +39,7 @@ const PromptLearningGuide = ({ setMode }) => (
                     Always state the goal clearly. Avoid vague phrases.
                 </p>
                 <div className="mt-3 text-xs bg-gray-100 p-2 rounded-lg">
-                    <p className="font-mono">❌ Bad Prompt: Tell me about machine learning.</p>
+                    <p className="font-mono mt-1 text-red-700">❌ Bad Prompt: Tell me about machine learning.</p>
                     <p className="font-mono mt-1 text-green-700">✅ Good Prompt: Explain the difference between supervised and unsupervised learning for a high school student.</p>
                 </div>
             </div>
@@ -50,7 +50,7 @@ const PromptLearningGuide = ({ setMode }) => (
                     Tell the AI who you are (or who the AI should pretend to be) and what information it should use.
                 </p>
                 <div className="mt-3 text-xs bg-gray-100 p-2 rounded-lg">
-                    <p className="font-mono">❌ Bad Prompt: Write a summary of the latest space news.</p>
+                    <p className="font-mono mt-1 text-red-700">❌ Bad Prompt: Write a summary of the latest space news.</p>
                     <p className="font-mono mt-1 text-green-700">✅ Good Prompt: Act as a NASA scientist and write a one-paragraph summary of the Artemis program's latest milestone.</p>
                 </div>
             </div>
@@ -61,7 +61,7 @@ const PromptLearningGuide = ({ setMode }) => (
                     Tell the AI exactly how the answer should look.
                 </p>
                 <div className="mt-3 text-xs bg-gray-100 p-2 rounded-lg">
-                    <p className="font-mono">❌ Bad Prompt: Give me some ideas for a blog post.</p>
+                    <p className="font-mono mt-1 text-red-700">❌ Bad Prompt: Give me some ideas for a blog post.</p>
                     <p className="font-mono mt-1 text-green-700">✅ Good Prompt: List three blog post titles about Python, each under 10 words, followed by a one-sentence hook for each.</p>
                 </div>
             </div>
